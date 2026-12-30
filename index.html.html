@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你适合哪座城市的生活节奏？</title>
+  <style>
+    /* ==========================================================================
+       1. 莫兰迪配色与全局设计变量
+       ========================================================================== */
+    :root {
+      --bg-page: #F3F1EC;
+      --bg-card: #FBFAF7;
+      --bg-subtle: #EEECE6;
+      --bg-hover: #F2EFE9;
+
+      --text-main: #3F4642;
+      --text-secondary: #6E7571;
+      --text-muted: #8C928E;
+
+      --color-primary: #7E9187;
+      --color-primary-soft: #8FA39A;
+      --color-primary-tint: rgba(143, 163, 154, 0.14);
+
+      --color-beige: #B9AFA3;
+      --color-lavender: #A8A6B3;
+      --color-taupe: #C9B8A8;
+      --color-clay: #9E8F86;
+
+      --border-light: #E2DFD7;
+      --border-medium: #D1CDC2;
+
+      --radius-card: 16px;
+      --radius-item: 12px;
+      --radius-btn: 10px;
+
+      --max-width: 780px;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --transition-fast: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. 背景极简几何线条装饰
+       ========================================================================== */
+    .geo-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .geo-corner-tl { position: absolute; top: -24px; left: -24px; width: 240px; height: 240px; opacity: 0.38; }
+    .geo-corner-br { position: absolute; bottom: -30px; right: -20px; width: 280px; height: 280px; opacity: 0.35; }
+    .geo-edge-mid { position: absolute; top: 42%; right: 24px; width: 80px; height: 160px; opacity: 0.28; }
+
+    /* ==========================================================================
+       3. 主容器与卡片布局
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      padding: 36px 34px;
+      position: relative;
+    }
+
+    .fade-in { animation: fadeSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    /* ==========================================================================
+       4. 排版与按钮
+       ========================================================================== */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 1px;
+      background-color: var(--color-primary-soft);
+    }
+
+    h1 { font-size: 28px; line-height: 1.4; font-weight: 600; margin: 0 0 14px; color: var(--text-main); }
+    h2 { font-size: 20px; line-height: 1.5; font-weight: 600; margin: 0 0 12px; color: var(--text-main); }
+    h3 { font-size: 16px; line-height: 1.5; font-weight: 600; margin: 0 0 8px; color: var(--text-main); }
+    p { margin: 0 0 14px; color: var(--text-secondary); }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin: 20px 0 26px;
+      padding: 14px 18px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-item);
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: var(--radius-btn);
+      min-height: 44px;
+      padding: 10px 22px;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+    }
+    button:focus-visible, input:focus-visible + label {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary { background-color: var(--color-primary); color: #FBFAF7; border: 1px solid var(--color-primary); font-weight: 500; }
+    .btn-primary:hover { background-color: #6E8077; border-color: #6E8077; }
+    .btn-secondary { background-color: transparent; color: var(--text-main); border: 1px solid var(--border-medium); }
+    .btn-secondary:hover { background-color: var(--bg-hover); border-color: var(--color-beige); }
+    .btn-text { background: transparent; border: 1px solid transparent; color: var(--text-secondary); padding: 10px 12px; font-size: 14px; }
+    .btn-text:hover { color: var(--text-main); background-color: var(--bg-subtle); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .disclaimer-box {
+      margin-top: 28px;
+      padding: 16px 18px;
+      border-top: 1px solid var(--border-light);
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text-muted);
+    }
+    .disclaimer-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      min-height: 36px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ==========================================================================
+       5. 答题页样式
+       ========================================================================== */
+    .quiz-header { margin-bottom: 22px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .group-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .progress-track { width: 100%; height: 6px; background-color: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background-color: var(--color-primary-soft); border-radius: 999px; transition: width 260ms ease; }
+    .question-title { font-size: 20px; line-height: 1.55; font-weight: 500; margin: 22px 0 20px; color: var(--text-main); }
+
+    .options-list { display: flex; flex-direction: column; gap: 12px; border: none; padding: 0; margin: 0; }
+    .option-item { position: relative; }
+    .option-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 48px;
+      padding: 13px 16px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-item);
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.6;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .option-label:hover { background-color: var(--bg-hover); border-color: var(--color-beige); }
+    .option-radio {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      border-radius: 50%;
+      border: 1.5px solid var(--color-beige);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+    .option-radio::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #FBFAF7;
+      transform: scale(0);
+      transition: transform 160ms ease;
+    }
+    .option-input:checked + .option-label { background-color: var(--color-primary-tint); border-color: var(--color-primary); }
+    .option-input:checked + .option-label .option-radio { border-color: var(--color-primary); background-color: var(--color-primary); }
+    .option-input:checked + .option-label .option-radio::after { transform: scale(1); }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-light);
+    }
+    .quiz-nav-right { display: flex; gap: 10px; align-items: center; }
+
+    .inline-notice {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background-color: rgba(158, 143, 134, 0.13);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+    .unanswered-strip {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-item);
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .jump-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .jump-chip {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-medium);
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       6. 结果页与加载过渡
+       ========================================================================== */
+    .loading-state { text-align: center; padding: 56px 20px; }
+    .loading-line {
+      width: 140px;
+      height: 3px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      margin: 18px auto 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .loading-line::after {
+      content: "";
+      position: absolute;
+      left: -45%;
+      width: 45%;
+      height: 100%;
+      background-color: var(--color-primary-soft);
+      animation: slideLoad 900ms infinite ease-in-out;
+    }
+    @keyframes slideLoad { 0% { left: -45%; } 100% { left: 100%; } }
+
+    .result-hero {
+      padding: 24px;
+      border-radius: var(--radius-item);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      margin-bottom: 26px;
+    }
+    .result-hero-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+    .city-name-xl { font-size: 32px; font-weight: 600; line-height: 1.25; color: var(--text-main); }
+    .match-score-xl { font-size: 34px; font-weight: 600; line-height: 1.1; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+    .city-keyword {
+      display: inline-block;
+      font-size: 14px;
+      color: var(--color-clay);
+      background-color: rgba(158, 143, 134, 0.12);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .balance-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background-color: rgba(168, 166, 179, 0.14);
+      border: 1px solid rgba(168, 166, 179, 0.35);
+      color: var(--text-main);
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+    .scene-list { margin: 12px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 14.5px; }
+    .scene-list li { margin-bottom: 6px; }
+
+    .result-section { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border-light); }
+    .portrait-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .portrait-chip { padding: 12px 14px; background-color: #FFFFFF; border: 1px solid var(--border-light); border-radius: 10px; font-size: 14px; color: var(--text-main); }
+
+    .bar-list { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
+    .bar-row-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 6px; }
+    .bar-track { width: 100%; height: 8px; background-color: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .bar-note { font-size: 13px; color: var(--text-muted); margin-top: 5px; }
+
+    .city-compare-card { padding: 14px 16px; border: 1px solid var(--border-light); border-radius: var(--radius-item); background-color: #FFFFFF; margin-bottom: 10px; }
+    .city-compare-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .city-compare-title { font-weight: 600; color: var(--text-main); }
+    .city-compare-kw { font-size: 13px; color: var(--text-secondary); margin-left: 8px; font-weight: 400; }
+    .city-compare-pct { font-weight: 600; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+
+    .advice-list { margin: 12px 0 0; padding-left: 20px; color: var(--text-secondary); }
+    .advice-list li { margin-bottom: 10px; }
+    .small-note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; }
+
+    @media (max-width: 600px) {
+      .app-shell { padding: 18px 12px 44px; }
+      .card { padding: 24px 18px; }
+      h1 { font-size: 23px; }
+      .question-title { font-size: 18px; }
+      .city-name-xl { font-size: 26px; }
+      .match-score-xl { font-size: 28px; }
+      .quiz-footer { flex-direction: column-reverse; align-items: stretch; }
+      .quiz-nav-right { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="geo-bg" aria-hidden="true">
+    <svg class="geo-corner-tl" viewBox="0 0 240 240" fill="none">
+      <circle cx="84" cy="84" r="68" stroke="#8FA39A" stroke-width="1" />
+      <circle cx="84" cy="84" r="46" stroke="#B9AFA3" stroke-width="1" stroke-dasharray="4 6" />
+      <line x1="20" y1="152" x2="170" y2="152" stroke="#C9B8A8" stroke-width="1" />
+      <circle cx="170" cy="152" r="2.5" fill="#9E8F86" />
+    </svg>
+    <svg class="geo-corner-br" viewBox="0 0 280 280" fill="none">
+      <rect x="90" y="90" width="140" height="140" rx="16" stroke="#A8A6B3" stroke-width="1" />
+      <path d="M 60 210 A 110 110 0 0 1 190 80" stroke="#8FA39A" stroke-width="1" />
+      <circle cx="78" cy="168" r="2" fill="#8FA39A" />
+      <circle cx="92" cy="168" r="2" fill="#8FA39A" />
+      <circle cx="106" cy="168" r="2" fill="#8FA39A" />
+    </svg>
+    <svg class="geo-edge-mid" viewBox="0 0 80 160" fill="none">
+      <line x1="40" y1="10" x2="40" y2="150" stroke="#B9AFA3" stroke-width="1" />
+      <circle cx="40" cy="40" r="14" stroke="#8FA39A" stroke-width="1" />
+      <circle cx="40" cy="115" r="3" fill="#C9B8A8" />
+    </svg>
+  </div>
+
+  <main class="app-shell" id="app" aria-live="polite"></main>
+
+  <script>
+    /* ==========================================================================
+       模块一：页面文案配置（COPY）
+       ========================================================================== */
+    const COPY = {
+      title: "你适合哪座城市的生活节奏？",
+      subtitle: "一次关于日常速度、空间距离、社交温度与生活质感的自我观察。",
+      intro: "本测验共 50 道生活情景选择题，没有标准答案，也不用于评判好坏。同一座城市内部不同区域、行业和人生阶段差异很大，以下结果仅反映你当前对生活节奏的偏好倾向。",
+      duration: "预计用时约 3—5 分钟",
+      countLabel: "共 50 道单选题",
+      startBtn: "开始测试",
+      resumeBtn: "继续上次进度",
+      restartBtn: "重新开始",
+      prevBtn: "上一题",
+      nextBtn: "下一题",
+      skipBtn: "先跳过",
+      submitBtn: "查看结果",
+      expandAllBtn: "展开全部 8 座城市匹配度",
+      collapseAllBtn: "收起部分城市",
+      percentageNote: "注：百分比表示你的偏好与该城市常见生活节奏的匹配程度，彼此独立计算，不是概率，也不相加为 100%。",
+      balanceNotice: "你的偏好比较均衡，多个城市都有较高匹配度。相比单一目的地，你可能更容易在不同风格的城市中找到适配自己的生活切面。",
+      disclaimer: "本测试仅用于了解个人生活节奏偏好，属于娱乐与自我探索用途，不构成心理诊断、职业建议、医疗建议或重大人生决策依据。测试结果受题目设计、作答状态和个人经验影响，仅供一般性参考。请结合自身实际情况理性判断，并尊重不同城市、不同人群的多样生活方式。"
+    };
+
+    /* ==========================================================================
+       模块二：城市配置（CITIES）
+       说明：城市顺序对应下方题目权重中的 8 位数字 [上海, 北京, 深圳, 成都, 杭州, 广州, 西安, 青岛]。
+       如需新增城市，请在此处追加对象，并在每道题的 8 位权重末尾补上对应分值。
+       ========================================================================== */
+    const CITIES = [
+      {
+        id: "shanghai",
+        name: "上海",
+        keyword: "高效流动、机会密集",
+        accent: "#8FA39A",
+        intro: "整体节奏紧凑而有秩序，信息密度高、规则清晰，生活与工作边界相对分明。多样的商业、展览与餐饮选择让日常安排具备较高的自由度，也更容易接触到跨领域的新变化。",
+        scenes: [
+          "早高峰地铁里人流有序，咖啡店在写字楼下几步可达",
+          "工作日晚上能顺路看一场小剧场演出或美术馆夜场",
+          "周末在梧桐树荫的街区散步，或和朋友约在不同风味的小馆",
+          "各类线上线下服务响应迅速，日常办事讲究明确流程"
+        ]
+      },
+      {
+        id: "beijing",
+        name: "北京",
+        keyword: "资源集中、尺度开阔",
+        accent: "#A8A6B3",
+        intro: "公共文化资源、高校与行业交流机会高度集中，日程往往容易排得充实。城市空间尺度较大，跨区通勤较常见，需要更强的提前规划意识，但也能收获厚重的历史与文化氛围。",
+        scenes: [
+          "提前在地图上估算跨区通勤时间，习惯把同一片区的事务集中处理",
+          "周末去博物馆、书店、讲座或公园走上一整天",
+          "胡同里的老院落与宽阔的主干道并存，四季分明感很强",
+          "身边朋友常聊起行业动态、学术话题或各类文化活动"
+        ]
+      },
+      {
+        id: "shenzhen",
+        name: "深圳",
+        keyword: "务实求新、节奏明快",
+        accent: "#7E9187",
+        intro: "城市整体年轻且务实，效率意识突出，变化与迭代速度较快。工作与自我提升的氛围较浓，同时公园绿道和滨海空间分布广泛，适合在专注投入之余通过户外运动快速切换状态。",
+        scenes: [
+          "日常沟通直接高效，看重实际落地与时间利用率",
+          "下班后去人才公园夜跑，或在社区绿道骑行一段",
+          "周末常在科技展、行业沙龙或山海徒步路线之间切换",
+          "新店、新产品和新的生活方式总能很快出现在日常视野里"
+        ]
+      },
+      {
+        id: "chengdu",
+        name: "成都",
+        keyword: "松弛日常、社交温度高",
+        accent: "#C9B8A8",
+        intro: "生活气息与城市活力并存，既有现代商业与新兴产业的忙碌面，也保留了重视闲暇、饮食和朋友聚会的传统。人们倾向于把日常过得有滋味，在忙碌之后留出足够的时间给休息与陪伴。",
+        scenes: [
+          "太阳出来时，公园草坪和露天茶座很快坐满聊天喝茶的人",
+          "下班后约朋友吃一顿热气腾腾的火锅或街边小炒",
+          "社区楼下就有菜市场、理发店和开了多年的老面馆",
+          "工作之余很自然地安排露营、看演出或周边短途放松"
+        ]
+      },
+      {
+        id: "hangzhou",
+        name: "杭州",
+        keyword: "山水相伴、快慢交织",
+        accent: "#8FA39A",
+        intro: "互联网与创新行业的活跃节奏，与西湖、山林、茶园等自然环境自然交织。白天可能处于高强度的线上协作与学习中，傍晚或周末又能很快走入安静的绿道与水岸，呈现明显的快慢切换感。",
+        scenes: [
+          "清晨绕着湖边或湿地步道慢跑，随后进入线上高效办公",
+          "园区与商圈里创业氛围明显，数字化生活服务渗透度高",
+          "周末去龙井村或山林茶室坐一下午，远离屏幕和消息提醒",
+          "偏爱在兼顾工作效率的同时，保留接近自然的居住环境"
+        ]
+      },
+      {
+        id: "guangzhou",
+        name: "广州",
+        keyword: "烟火丰沛、务实包容",
+        accent: "#B9AFA3",
+        intro: "节奏介于紧凑与舒缓之间，既保持了商业城市的务实与勤恳，又保留了深厚的街坊人情与饮食日常。对穿着、排场的约束感较弱，更看重实际便利、性价比与每天过得踏实舒服。",
+        scenes: [
+          "周末早晨和家人或朋友去茶楼叹早茶，不紧不慢聊近况",
+          "老城骑楼街区与新城区各有各的便利，生活成本层次丰富",
+          "深夜依然能在街角吃到热乎的糖水、砂锅粥或宵夜",
+          "大家专注各自的生活与生意，彼此尊重边界又很有人情味"
+        ]
+      },
+      {
+        id: "xian",
+        name: "西安",
+        keyword: "沉稳厚重、古今并行",
+        accent: "#9E8F86",
+        intro: "历史街巷与城墙格局赋予了城市沉稳的底色，日常节奏相对平稳，不至于时刻紧绷。同时新区与产业园也带来了现代化、高效率的一面，适合喜欢在稳定秩序中感受文化积淀的人。",
+        scenes: [
+          "傍晚沿着城墙根或护城河公园散步，感受开阔安静的晚风",
+          "午饭习惯在熟悉的巷子里吃一碗面，讲究实在和饱足感",
+          "传统节庆与历史文化氛围在日常生活中存在感很强",
+          "在稳健的工作节奏之外，更看重生活的可预期性与安稳感"
+        ]
+      },
+      {
+        id: "qingdao",
+        name: "青岛",
+        keyword: "海风舒缓、步行友好",
+        accent: "#8FA39A",
+        intro: "依山傍海的地形与海洋性气候带来了相对舒缓的日常体感。老城区的坡道红瓦与沿海木栈道让步行成为一种享受，适合偏好户外呼吸感、不愿被过度拥挤和高压日程裹挟的人。",
+        scenes: [
+          "沿着海边木栈道或滨海步道散步吹风，看潮汐与天色变化",
+          "夏天傍晚和朋友在街边小店喝杯鲜啤、聊聊天",
+          "喜欢有阳光、通风良好、步行可达公园或海边的居住区",
+          "对极快节奏的竞争保持适度距离，更在意身心的舒展度"
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       模块三：维度配置（DIMENSIONS）
+       ========================================================================== */
+    const DIMENSIONS = [
+      {
+        id: "pace", name: "生活速度与效率", color: "#8FA39A",
+        highDesc: "你更倾向于紧凑、高效、少等待的日常运转方式。",
+        midDesc: "你在效率与松弛之间保持弹性，能根据事务重要性切换速度。",
+        lowDesc: "你更喜欢留有余白、不被时间表催促的舒缓节奏。"
+      },
+      {
+        id: "work", name: "工作与学习投入", color: "#7E9187",
+        highDesc: "你对成长速度、专业投入和目标推进有较强的内在驱动。",
+        midDesc: "你重视工作成果，但也留意为个人生活保留稳定的边界。",
+        lowDesc: "你更看重生活本身的平衡感，倾向于把工作控制在合理范围内。"
+      },
+      {
+        id: "commute", name: "空间跨度与通勤耐受", color: "#A8A6B3",
+        highDesc: "为了更丰富的资源或机会，你能接受较大的城市跨度与通勤规划。",
+        midDesc: "你对通勤有一定耐心，但仍希望日常动线尽量顺畅。",
+        lowDesc: "你非常看重短通勤和步行可达的日常便利度。"
+      },
+      {
+        id: "social", name: "社交密度与社区感", color: "#C9B8A8",
+        highDesc: "高频互动、烟火气与热闹的社交氛围能为你补充能量。",
+        midDesc: "你享受适度的朋友聚会，同时也需要独立的个人空间。",
+        lowDesc: "你偏好边界清晰、低打扰的邻里与社交关系。"
+      },
+      {
+        id: "leisure", name: "文化体验与夜间活力", color: "#9E8F86",
+        highDesc: "展览、演出、夜生活与多元消费场景对你有较高吸引力。",
+        midDesc: "你会偶尔参与文化或夜间活动，但并不依赖高密度娱乐。",
+        lowDesc: "你的休闲方式偏简单安静，白天与居家时光占比更高。"
+      },
+      {
+        id: "nature", name: "自然环境与户外偏好", color: "#8FA39A",
+        highDesc: "公园、水岸、山海与户外步行在你的日常幸福感中权重很高。",
+        midDesc: "你喜欢周末适当接触自然，工作日以城市便利为主。",
+        lowDesc: "相比自然景观，你更关注商业配套与城市基础设施。"
+      },
+      {
+        id: "cost", name: "实用主义与成本敏感度", color: "#B9AFA3",
+        highDesc: "你在消费和居住选择上讲究实在、性价比与长期可控。",
+        midDesc: "你在实用与体验之间做权衡，愿意为在意的品质付费。",
+        lowDesc: "为了便利、效率或独特体验，你对生活成本的弹性较大。"
+      },
+      {
+        id: "stability", name: "稳定感与变化偏好", color: "#A8A6B3",
+        highDesc: "你对新鲜事物、跨界流动和快速变化的环境适应度较高。",
+        midDesc: "你希望在相对稳定的生活底座上，保留适度的新鲜感。",
+        lowDesc: "可预期、熟悉、少折腾的稳定日常更容易让你感到安心。"
+      }
+    ];
+
+    /* ==========================================================================
+       模块四：50 道题目与权重配置（RAW_QUESTIONS -> QUESTIONS）
+       格式说明（每题以空行分隔）：
+       第一行：[小组名] 题干
+       选项行：选项文案 | 维度加分(如 pace=3,work=1) | 8城市权重(上海 北京 深圳 成都 杭州 广州 西安 青岛)
+       ========================================================================== */
+    const RAW_QUESTIONS = `
+[日常节奏] 早上出门前，你通常更喜欢哪种状态？
+按固定时间表快速洗漱出门 | pace=3 | 54513221
+留出二十分钟吃早餐或看会儿窗外 | pace=1,nature=1 | 22144435
+看当天安排弹性决定起床时间 | pace=2,stability=2 | 32253333
+
+[日常节奏] 买咖啡或点餐需要排队十分钟，你会？
+立刻换一家不用等或提前手机下单 | pace=3 | 53514221
+顺便刷会儿手机，等一等也无所谓 | pace=1 | 13142444
+如果味道确实好，愿意专门排会儿队 | social=1,leisure=1 | 22152543
+
+[日常节奏] 走在人流较多的街道上，你的步速通常是？
+比大多数人快，习惯超车赶路 | pace=3 | 54513321
+跟着人流中等速度走，不急不慢 | pace=2 | 23234443
+偏慢，喜欢边走边看路边店铺或风景 | pace=1,nature=2 | 11153345
+
+[日常节奏] 一天内安排三件不同的事，你会觉得？
+充实有序，正合我意 | pace=3,work=2 | 55524321
+有点紧凑，需要中途喘口气 | pace=2 | 23244443
+太满了，我更喜欢每天一两件重点事 | pace=1 | 11153345
+
+[日常节奏] 外卖或快递比预计晚了二十分钟，你会？
+比较烦躁，会看实时位置并调整后续计划 | pace=3 | 53514221
+稍微留意一下，继续手头的事 | pace=2 | 24233443
+不太在意，晚点到也没关系 | pace=1 | 12152445
+
+[日常节奏] 你更喜欢哪种周末早晨的打开方式？
+早起去运动、看展或处理个人计划 | pace=3,leisure=2 | 55424223
+睡到自然醒，慢慢吃顿早午饭 | pace=1,social=1 | 22153544
+先去公园或海边散步呼吸新鲜空气 | nature=3 | 12335235
+
+[日常节奏] 日常办事时，你更看重哪种体验？
+流程线上化、几分钟解决、少说话 | pace=3 | 53515222
+工作人员耐心客气，沟通清楚就好 | social=2 | 23243444
+离家近、顺路就能办完最重要 | commute=1,cost=2 | 22243544
+
+[日常节奏] 如果连续几天没有任何日程安排，你会？
+容易发慌，总想找点事做或学点东西 | pace=3,work=2 | 44514221
+前两天很享受，第三天开始想出门走走 | pace=2 | 33244434
+非常自在，发呆散步就能过得很舒服 | pace=1,nature=2 | 11153345
+
+[日常节奏] 平时吃饭你更偏向哪种风格？
+高效解决，营养均衡、不耽误事就行 | pace=3 | 43514122
+就算一个人吃，也想找家味道不错的店 | social=1,cost=1 | 32152543
+尽量自己做或找家常小馆，吃得踏实 | cost=2,stability=1 | 12133544
+
+[工作与通勤] 你能接受的日常单程通勤时间上限是？
+二十分钟以内，最好步行或骑车可达 | commute=1 | 21244335
+三十分钟到五十分钟，地铁直达就行 | commute=2 | 42434442
+只要机会合适，一小时左右也能接受 | commute=3,work=2 | 45412221
+
+[工作与通勤] 换城市发展时，你更看重工作环境中的哪一点？
+行业机会多、跳槽或跨界选择空间大 | work=3,stability=3 | 55514211
+团队务实直接，看重实际产出与回报 | work=3,cost=2 | 43524421
+工作压力别太大，能准点下班照顾生活 | work=1 | 11152445
+
+[工作与通勤] 下班后收到同事或客户的非紧急消息，你会？
+习惯尽快回复，以免积压到明天 | work=3,pace=2 | 54514321
+看心情，重要就回，不急就明天再说 | work=2 | 23243443
+下班后尽量不看工作消息，留给生活 | work=1 | 11152345
+
+[工作与通勤] 面对需要长期学习新技能的行业环境，你的感受是？
+觉得有动力，能推着自己不断更新 | work=3,stability=3 | 54515211
+可以学，但希望节奏别太令人焦虑 | work=2 | 24233443
+更喜欢经验能长期复用、变化慢一点的工作 | stability=1,work=1 | 12141454
+
+[工作与通勤] 通勤路上，你最希望周围是什么样的？
+地铁站密、班次快，换乘指示清晰 | pace=2,commute=2 | 54524422
+地面公交或骑行道宽敞，能看见街景 | nature=2,commute=1 | 22245345
+只要不挤、有座位可以听播客或看书 | commute=2,leisure=1 | 34233344
+
+[工作与通勤] 如果公司提供远程办公和坐班两种选择，你会？
+偏向坐班，在办公区更容易进入状态 | work=2,social=2 | 44523332
+混合办公最好，每周去公司两三天 | work=2,nature=1 | 53435323
+更喜欢远程或自由地点，省去通勤时间 | pace=1,commute=1 | 22254335
+
+[工作与通勤] 你对加班文化的真实接受度接近哪种？
+如果回报匹配且能学到东西，阶段性加班可以 | work=3 | 44514321
+偶尔赶项目没问题，但不能变成常态 | work=2 | 33233443
+非常在意准点下班，宁可收入低一点 | work=1 | 11152345
+
+[工作与通勤] 午休时间，你通常更想怎么度过？
+快速吃完，在工位休息或处理私事 | pace=3,work=2 | 53514221
+和同事去附近吃顿好的，顺便聊聊天 | social=3 | 23253543
+去楼下公园或绿地晒太阳走一圈 | nature=3 | 22335235
+
+[工作与通勤] 选择居住区时，你最优先考虑的是？
+离地铁站近、去核心商圈方便 | pace=2,commute=2 | 54524422
+周边生活配套全，买菜吃饭不用走远 | cost=2,social=2 | 22253544
+安静、绿化好、采光通风舒适 | nature=3 | 22335235
+
+[社交与社区] 你理想的邻里与社区关系是？
+彼此礼貌保持距离，互不打扰最好 | social=1 | 53514222
+楼下老板、邻居面熟，偶尔点头寒暄 | social=2 | 23243444
+有浓厚街坊气，常能在楼下碰到熟人聊天 | social=3 | 12152544
+
+[社交与社区] 工作日晚上，朋友临时约你出来吃宵夜，你会？
+看时间，通常半小时内就能收拾出门 | social=3,leisure=2 | 32352542
+如果离得近、不用跑太远就去 | social=2,commute=1 | 42344434
+工作日晚上更想回家独处休息 | social=1 | 34313124
+
+[社交与社区] 你通常多久参加一次三人以上的朋友聚会？
+每周一两次，喜欢热闹和信息交换 | social=3 | 44353532
+两三周一次，重质不重量 | social=2 | 44434344
+一两个月一次，平时偏爱独处或两人约 | social=1 | 22313135
+
+[社交与社区] 在陌生的社交场合，你更容易跟哪种人聊起来？
+聊行业趋势、效率方法或新鲜项目的人 | work=2,stability=2 | 54515211
+聊美食探店、旅行见闻或日常趣事的人 | social=3,leisure=2 | 32253543
+聊共同爱好、电影书展或户外运动的人 | leisure=2,nature=2 | 45334235
+
+[社交与社区] 对你来说，一个城市“有人情味”主要体现在？
+规则透明、各守边界，不给彼此添麻烦 | pace=2,social=1 | 52514212
+菜市场、小饭馆和社区店里热气腾腾的招呼 | social=3 | 12152554
+遇到问路或需要帮忙时，路人愿意热心搭把手 | social=2,stability=1 | 23243445
+
+[社交与社区] 你对城市里的“网红店”或热门打卡地态度是？
+有兴趣会去尝鲜，喜欢感受流行变化 | stability=3,leisure=2 | 53445322
+朋友约着去可以，自己不会专门排队 | social=2 | 34343444
+更偏好开了很多年的本地老店或安静小馆 | cost=2,stability=1 | 13142554
+
+[社交与社区] 独居或异地生活时，你最怕遇到哪种感受？
+周围太冷清，下班后找不到地方吃热饭 | social=3 | 22252543
+每天被各种消息和社交邀约填满，没有喘息空间 | social=1 | 32314125
+交通不便、去哪儿都要折腾很久 | commute=1,pace=2 | 53434433
+
+[社交与社区] 别人用方言或本地习惯交流时，你的感受是？
+觉得很有生活质感，愿意跟着听懂几句 | social=3 | 12152543
+保持礼貌微笑，更习惯大家都用普通话沟通 | pace=2 | 54514223
+看场合，正式事务用普通话、生活里无所谓 | social=2 | 34334444
+
+[休闲与文化] 周末下午有四小时空闲，你最可能选？
+去美术馆、博物馆、书店或看一场话剧 | leisure=3 | 55223242
+约朋友喝茶、打牌、聊天或吃顿慢餐 | social=3 | 12152543
+去郊野、公园、湖边或海边走上一大圈 | nature=3 | 12435235
+在家补觉、追剧、打扫房间安静待着 | pace=1,leisure=1 | 22233344
+
+[休闲与文化] 晚上十点以后，你希望所在城市是什么状态？
+依然灯火通明，有便捷夜宵和晚间交通 | leisure=3,social=2 | 52453531
+主干道车流渐少，街区安静适合散步回家 | nature=2,pace=1 | 13224245
+部分商圈还在营业，但住宅区已经很安静 | leisure=2,stability=2 | 44334443
+
+[休闲与文化] 你对城市文化活动（展览、讲座、独立音乐等）的需求是？
+很看重，希望每周都有高质量活动可选 | leisure=3 | 55323231
+每月去一两次就够了，重在自己喜欢 | leisure=2 | 34344343
+几乎不怎么依赖这类活动，有自然风景更重要 | nature=3,leisure=1 | 11224235
+
+[休闲与文化] 旅行或探索城市时，你最容易被什么吸引？
+历史遗迹、老城街巷与厚重的城市故事 | leisure=2,stability=1 | 25133353
+摩登天际线、设计感街区与多元商业体 | pace=2,leisure=3 | 53524211
+本地菜市场、早茶铺子与地道夜市 | social=3,cost=2 | 12152553
+海湾、山林、湖泊和开阔的步行道 | nature=3 | 11325125
+
+[休闲与文化] 下班后你最常用来放松的方式是？
+夜跑、健身房或骑行出汗 | nature=2,work=1 | 43524324
+刷剧、玩游戏、看书或听播客 | leisure=1 | 34333344
+约饭、小酌、去清吧或街边摊坐坐 | social=3,leisure=2 | 42252543
+
+[休闲与文化] 你更偏爱哪种类型的咖啡馆或茶室？
+明亮高效、插座多、适合带电脑工作 | work=3,pace=2 | 53515211
+安静有设计感、适合一个人发呆看书 | leisure=2 | 54334234
+露天座位多、能和朋友大声聊天嗑瓜子 | social=3 | 11152443
+
+[休闲与文化] 如果一个城市的夜生活以“吃宵夜和散步”为主，你会？
+觉得特别舒服，很有生活气息 | social=2,nature=1 | 12152545
+还不错，偶尔也想有剧场或演出可看 | leisure=2 | 44334442
+晚上十点后基本不出门，影响不大 | pace=1 | 23313234
+
+[休闲与文化] 周末短途周边游，你更向往哪种目的地？
+古镇、人文遗址或老街区 | leisure=2,stability=1 | 24133353
+山林徒步、露营或海边发呆 | nature=3 | 11445225
+去邻近城市逛新商圈或吃一顿特色菜 | leisure=2,stability=2 | 53334422
+
+[环境与生活方式] 你对四季变化和气候的偏好更接近？
+四季分明，喜欢干爽晴朗、有秋冬氛围的天气 | nature=2 | 25122154
+温暖湿润、冬天不太冷、绿植四季常青 | nature=2 | 21533511
+海风吹拂、夏天不太闷热、空气通透 | nature=3 | 11223125
+只要室内外配套方便，气候不是首要条件 | pace=2,work=2 | 54434321
+
+[环境与生活方式] 推开窗户，你最希望看到的景色是？
+开阔的水面、远山或大面积绿树 | nature=3 | 11235135
+错落有致的老街屋顶与生活街景 | social=2,stability=1 | 23143454
+现代化的城市建筑与繁华街区 | pace=2,work=2 | 54513211
+
+[环境与生活方式] 居住地附近没有大型商场，但有个很大的公园，你会？
+非常满意，日常网购加公园散步足够了 | nature=3,cost=1 | 12245235
+有点不方便，还是希望步行可达综合商圈 | pace=2,leisure=2 | 54423421
+只要楼下有菜场、药店和几家小馆就行 | cost=2,social=2 | 12152543
+
+[环境与生活方式] 你日常出门的主要交通偏好是？
+地铁网络覆盖全，准点不堵车 | pace=3,commute=2 | 54524432
+骑共享单车或电动车穿行小路 | nature=2,commute=1 | 22245334
+步行二十分钟内解决大多数日常需求 | pace=1,nature=2 | 21143345
+
+[环境与生活方式] 对待居住空间里的“科技便利度”（如全线上政务、无人零售），你觉得？
+非常加分，越少跑腿排队越好 | pace=3,stability=2 | 53525321
+有更好，但传统线下服务也要保留 | stability=2 | 24243444
+不太依赖，更看重街区本身是否舒适 | nature=2,social=1 | 12143345
+
+[环境与生活方式] 你对城市人口密度和拥挤感的耐受度是？
+只要秩序好，热闹、人多一点没关系 | pace=2,social=2 | 54533431
+工作区热闹可以，住的地方必须清静 | nature=2 | 33335334
+尽量避开人挤人的环境，喜欢开阔感 | nature=3 | 12123135
+
+[环境与生活方式] 空气质量、晴天数量和户外舒适度在你的选择中占多大比重？
+非常核心，直接影响每天的情绪 | nature=3 | 11324125
+重要，但可以为了工作和文化资源妥协 | work=2,leisure=2 | 55434332
+中等权重，更看重整体生活便利度 | pace=2,cost=1 | 43443542
+
+[环境与生活方式] 你更喜欢哪种街道尺度？
+宽阔笔直的大道，视野开阔有气势 | commute=2 | 25312153
+适中尺寸、有行道树和沿街小店的街道 | nature=2,leisure=2 | 52245334
+弯弯曲曲、藏着很多生活小摊的老巷子 | social=3,cost=1 | 12152543
+
+[消费与稳定感] 面对房租或日常消费，你的心态更接近？
+优先控制居住成本，把钱花在吃饭和体验上 | cost=3 | 12152554
+只要地段方便、省下通勤时间，多花点也值 | pace=2,cost=1 | 54524212
+看重居住品质和空间大小，愿意适当走远一点 | commute=2,nature=1 | 24334344
+
+[消费与稳定感] 平时买东西或下馆子，你更看重？
+性价比与实在，分量足、味道正最重要 | cost=3 | 12152554
+环境、服务和体验感，贵一点也能接受 | leisure=2,cost=1 | 54424212
+品牌口碑或朋友推荐，懒得自己试错 | pace=2,social=1 | 43434333
+
+[消费与稳定感] 对于“生活里经常出现新变化”（新店、新同事、新搬家），你的感受是？
+挺有新鲜感，能让我保持对生活的敏锐度 | stability=3 | 53525212
+偶尔变一变挺好，但核心朋友圈希望稳定 | stability=2 | 34243444
+不太喜欢频繁变动，熟悉的环境让我安心 | stability=1 | 12142455
+
+[消费与稳定感] 你对个人未来三到五年的生活预期更偏向？
+保持高流动性，哪里机会更好就可能去哪里 | stability=3,work=3 | 54514211
+先在一个城市扎根积累，看看情况再说 | stability=2 | 34345433
+尽快确定一个安稳、可持续长住的城市节奏 | stability=1 | 12152455
+
+[消费与稳定感] 看到身边同龄人都在快速升职、创业或换赛道，你会？
+受鼓舞，觉得自己也要保持前进节奏 | work=3,stability=3 | 54515211
+提醒自己规划一下，但按自己的步调来 | work=2,stability=2 | 34243444
+不太受影响，更在意自己过得舒不舒服 | work=1,stability=1 | 11152345
+
+[消费与稳定感] 如果要在一个城市长住，你最在意它的哪一项？
+机会上限、规则公平与个人成长空间 | work=3,pace=2 | 55514211
+生活成本可控、日常便利与饮食丰富 | cost=3,social=2 | 12152553
+自然环境舒服、节奏不逼人、身心放松 | nature=3,pace=1 | 11244235
+
+[消费与稳定感] 你如何看待“消费升级”与“精打细算”？
+看项目，日常从简，喜欢的体验舍得花钱 | cost=2,leisure=1 | 44344434
+讲究实用主义，不爱为溢价和排场买单 | cost=3 | 12342554
+愿意为省时间、好服务和审美体验付费 | pace=2,cost=1 | 53424212
+
+[消费与稳定感] 综合来看，你现阶段最向往的日常状态是？
+高密度输入与高效运转，每天都有推进感 | pace=3,work=3 | 55514211
+工作时专注投入，休息时立刻回到松弛生活 | pace=2,nature=2 | 32345424
+不被时钟追着跑，有阳光、美食与熟悉的人 | pace=1,social=2 | 11152545
+`;
+
+    const QUESTIONS = RAW_QUESTIONS.trim().split(/\n\s*\n/).map((block, idx) => {
+      const lines = block.trim().split("\n").map(l => l.trim()).filter(Boolean);
+      const headerMatch = lines[0].match(/^\[(.+?)\]\s*(.+)$/);
+      const group = headerMatch ? headerMatch[1] : "日常偏好";
+      const text = headerMatch ? headerMatch[2] : lines[0];
+      const options = lines.slice(1).map(line => {
+        const [label, dimStr, wStr] = line.split("|").map(s => s.trim());
+        const dim = {};
+        if (dimStr) {
+          dimStr.split(",").forEach(pair => {
+            const [k, v] = pair.split("=");
+            if (k && v) dim[k.trim()] = Number(v);
+          });
+        }
+        const weights = {};
+        CITIES.forEach((c, i) => { weights[c.id] = Number(wStr[i] || 0); });
+        return { label, dim, weights };
+      });
+      return { id: idx + 1, group, text, options };
+    });
+
+    /* ==========================================================================
+       模块五：计分引擎与动态分析文案生成
+       ========================================================================== */
+    function computeResults(answers) {
+      const cityRaw = {};
+      const cityMin = {};
+      const cityMax = {};
+      CITIES.forEach(c => { cityRaw[c.id] = 0; cityMin[c.id] = 0; cityMax[c.id] = 0; });
+
+      const dimRaw = {};
+      const dimMax = {};
+      DIMENSIONS.forEach(d => { dimRaw[d.id] = 0; dimMax[d.id] = 0; });
+
+      QUESTIONS.forEach(q => {
+        CITIES.forEach(c => {
+          const vals = q.options.map(o => o.weights[c.id] || 0);
+          cityMin[c.id] += Math.min(...vals);
+          cityMax[c.id] += Math.max(...vals);
+        });
+        DIMENSIONS.forEach(d => {
+          const vals = q.options.map(o => (o.dim && o.dim[d.id]) ? o.dim[d.id] : 0);
+          dimMax[d.id] += Math.max(...vals);
+        });
+
+        const chosenIdx = answers[q.id];
+        if (chosenIdx !== undefined && q.options[chosenIdx]) {
+          const opt = q.options[chosenIdx];
+          CITIES.forEach(c => { cityRaw[c.id] += opt.weights[c.id] || 0; });
+          if (opt.dim) {
+            Object.entries(opt.dim).forEach(([k, v]) => {
+              if (dimRaw[k] !== undefined) dimRaw[k] += v;
+            });
+          }
+        }
+      });
+
+      const cityScores = CITIES.map(c => {
+        const span = Math.max(1, cityMax[c.id] - cityMin[c.id]);
+        const pct = Math.round(((cityRaw[c.id] - cityMin[c.id]) / span) * 100);
+        return { ...c, percentage: Math.max(0, Math.min(100, pct)) };
+      }).sort((a, b) => b.percentage - a.percentage);
+
+      const dimScores = DIMENSIONS.map(d => {
+        const maxV = Math.max(1, dimMax[d.id]);
+        const pct = Math.round((dimRaw[d.id] / maxV) * 100);
+        const level = pct >= 66 ? "high" : (pct >= 40 ? "mid" : "low");
+        const explanation = level === "high" ? d.highDesc : (level === "mid" ? d.midDesc : d.lowDesc);
+        return { ...d, percentage: Math.max(0, Math.min(100, pct)), level, explanation };
+      });
+
+      const isBalanced = (cityScores[0].percentage - cityScores[2].percentage) <= 5;
+      return { cityScores, dimScores, isBalanced };
+    }
+
+    function buildDynamicAnalysis(dimScores, cityScores, isBalanced) {
+      const dimMap = Object.fromEntries(dimScores.map(d => [d.id, d]));
+      const portrait = [];
+
+      if (dimMap.pace.level === "high") portrait.push("偏好高效、少等待的日常推进方式");
+      else if (dimMap.pace.level === "low") portrait.push("更重视留白与不被催促的舒缓节奏");
+      else portrait.push("能在紧凑效率与日常松弛之间灵活切换");
+
+      if (dimMap.social.level === "high") portrait.push("对社交温度与街区烟火气有较高需求");
+      else if (dimMap.social.level === "low") portrait.push("偏好边界清晰、低打扰的独立空间");
+      else portrait.push("在适度社交与独处充电之间保持平衡");
+
+      if (dimMap.nature.level === "high") portrait.push("把自然可达性与户外步行视为重要支撑");
+      else if (dimMap.leisure.level === "high") portrait.push("看重多元文化活动与丰富的夜间场景");
+      else portrait.push("对城市基础设施与日常便利度较为看重");
+
+      if (dimMap.cost.level === "high") portrait.push("倾向于务实、性价比高且可预期的生活安排");
+      else if (dimMap.work.level === "high") portrait.push("愿意为成长机会与行业密度投入较多精力");
+
+      const suggestions = [];
+      if (dimMap.commute.level === "low") {
+        suggestions.push("如果未来考虑换城市或租房，可以先用地图测算目标居住区到常去地点的真实步行与换乘时间，优先把日常通勤压缩到半小时内。");
+      } else {
+        suggestions.push("如果正在评估不同城市，不妨安排三到五天的短期居住体验，专门在早晚高峰走一趟典型通勤路线，感受真实的体能与时间消耗。");
+      }
+
+      if (dimMap.nature.level === "high") {
+        suggestions.push("看房或选区时，可以把「步行十五分钟内是否有公园、水岸或绿道」作为重要筛选条件，这往往比商圈大小更影响长期心情。");
+      } else if (dimMap.leisure.level === "high") {
+        suggestions.push("在了解一座城市时，建议重点观察目标片区的夜间公共交通、社区商业营业时间以及文化场馆分布，确认下班后的生活延展度。");
+      } else {
+        suggestions.push("可以先列出你每周一定会用到的三项高频生活配套（如菜市场、健身房或安静咖啡馆），实地看看它们在日常动线上的分布情况。");
+      }
+
+      if (isBalanced) {
+        suggestions.push("由于你在多个城市维度上都表现出不错的适应力，做选择时不必局限于单一城市标签，可以优先对比具体行业机会与熟悉的人际支持网络。");
+      } else {
+        suggestions.push(`你的偏好与「${cityScores[0].name}」「${cityScores[1].name}」的常见节奏较为接近，但同一座城市不同城区差异极大，建议把参考范围进一步缩小到具体片区。`);
+      }
+
+      return { portrait: portrait.slice(0, 4), suggestions };
+    }
+
+    /* ==========================================================================
+       模块六：状态管理与本地进度持久化
+       ========================================================================== */
+    const STORAGE_KEY = "city_rhythm_quiz_v1";
+    const appEl = document.getElementById("app");
+
+    const state = {
+      screen: "start",
+      currentIndex: 0,
+      answers: {},
+      showDisclaimerOnStart: false,
+      showAllCities: false,
+      noticeMsg: ""
+    };
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentIndex: state.currentIndex,
+          answers: state.answers
+        }));
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.answers === "object" && Object.keys(parsed.answers).length > 0) {
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function clearProgress() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+
+    /* ==========================================================================
+       模块七：视图渲染逻辑
+       ========================================================================== */
+    function render() {
+      if (state.screen === "start") renderStart();
+      else if (state.screen === "quiz") renderQuiz();
+      else if (state.screen === "loading") renderLoading();
+      else if (state.screen === "result") renderResult();
+    }
+
+    function renderStart() {
+      const saved = loadProgress();
+      const answeredCount = saved ? Object.keys(saved.answers).length : 0;
+
+      appEl.innerHTML = `
+        <section class="card fade-in">
+          <div class="eyebrow">生活节奏偏好观察</div>
+          <h1>${COPY.title}</h1>
+          <p>${COPY.subtitle}</p>
+          <p>${COPY.intro}</p>
+
+          <div class="meta-row">
+            <span>${COPY.countLabel}</span>
+            <span>${COPY.duration}</span>
+            <span>8 座代表性城市参考</span>
+          </div>
+
+          <div class="btn-row">
+            ${saved ? `
+              <button type="button" class="btn-primary" id="btn-resume">${COPY.resumeBtn}（已答 ${answeredCount} / ${QUESTIONS.length} 题）</button>
+              <button type="button" class="btn-secondary" id="btn-start-fresh">${COPY.restartBtn}</button>
+            ` : `
+              <button type="button" class="btn-primary" id="btn-start">${COPY.startBtn}</button>
+            `}
+          </div>
+
+          <div class="disclaimer-box">
+            <button type="button" class="disclaimer-toggle" id="btn-toggle-disclaimer" aria-expanded="${state.showDisclaimerOnStart}">
+              ${state.showDisclaimerOnStart ? "收起免责声明" : "查看免责声明与测试说明"}
+            </button>
+            ${state.showDisclaimerOnStart ? `<p style="margin:10px 0 0; color:var(--text-muted);">${COPY.disclaimer}</p>` : ""}
+          </div>
+        </section>
+      `;
+
+      if (saved) {
+        document.getElementById("btn-resume").addEventListener("click", () => {
+          state.answers = saved.answers;
+          state.currentIndex = Math.min(saved.currentIndex || 0, QUESTIONS.length - 1);
+          state.screen = "quiz";
+          state.noticeMsg = "";
+          render();
+        });
+        document.getElementById("btn-start-fresh").addEventListener("click", () => {
+          clearProgress();
+          state.answers = {};
+          state.currentIndex = 0;
+          state.screen = "quiz";
+          state.noticeMsg = "";
+          render();
+        });
+      } else {
+        document.getElementById("btn-start").addEventListener("click", () => {
+          state.answers = {};
+          state.currentIndex = 0;
+          state.screen = "quiz";
+          state.noticeMsg = "";
+          render();
+        });
+      }
+
+      document.getElementById("btn-toggle-disclaimer").addEventListener("click", () => {
+        state.showDisclaimerOnStart = !state.showDisclaimerOnStart;
+        renderStart();
+      });
+    }
+
+    function renderQuiz() {
+      const q = QUESTIONS[state.currentIndex];
+      const total = QUESTIONS.length;
+      const pct = Math.round(((state.currentIndex + 1) / total) * 100);
+      const selected = state.answers[q.id];
+
+      const groupQuestions = QUESTIONS.filter(item => item.group === q.group);
+      const groupPos = groupQuestions.findIndex(item => item.id === q.id) + 1;
+      const unansweredIds = QUESTIONS.filter(item => state.answers[item.id] === undefined).map(item => item.id);
+      const isLast = state.currentIndex === total - 1;
+
+      appEl.innerHTML = `
+        <section class="card fade-in">
+          <div class="quiz-header">
+            <div class="progress-meta">
+              <span class="group-badge">${q.group} · ${groupPos} /${groupQuestions.length}</span>
+              <span>第 ${state.currentIndex + 1} /${total} 题</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuenow="${state.currentIndex + 1}" aria-valuemin="1" aria-valuemax="${total}">
+              <div class="progress-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+
+          <form id="quiz-form">
+            <fieldset class="options-list">
+              <legend class="question-title">${q.id}.${q.text}</legend>
+              ${q.options.map((opt, idx) => `
+                <div class="option-item">
+                  <input class="option-input" type="radio" name="q_${q.id}" id="opt_${q.id}_${idx}" value="${idx}" ${selected === idx ? "checked" : ""} />
+                  <label class="option-label" for="opt_${q.id}_${idx}">
+                    <span class="option-radio" aria-hidden="true"></span>
+                    <span>${opt.label}</span>
+                  </label>
+                </div>
+              `).join("")}
+            </fieldset>
+          </form>
+
+          ${state.noticeMsg ? `<div class="inline-notice" role="status">${state.noticeMsg}</div>` : ""}
+
+          ${(isLast && unansweredIds.length > 0) ? `
+            <div class="unanswered-strip">
+              <div>还有 ${unansweredIds.length} 道题尚未作答，点击题号可快速跳转补答：</div>
+              <div class="jump-chips">
+                ${unansweredIds.map(id => `<button type="button" class="jump-chip" data-jump="${id - 1}">第 ${id} 题</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="quiz-footer">
+            <button type="button" class="btn-secondary" id="btn-prev" ${state.currentIndex === 0 ? "disabled" : ""}>${COPY.prevBtn}</button>
+            <div class="quiz-nav-right">
+              ${!isLast ? `<button type="button" class="btn-text" id="btn-skip">${COPY.skipBtn}</button>` : ""}
+              <button type="button" class="btn-primary" id="btn-next">${isLast ? COPY.submitBtn : COPY.nextBtn}</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll(".option-input").forEach(input => {
+        input.addEventListener("change", (e) => {
+          state.answers[q.id] = Number(e.target.value);
+          state.noticeMsg = "";
+          saveProgress();
+        });
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex -= 1;
+          state.noticeMsg = "";
+          saveProgress();
+          renderQuiz();
+        }
+      });
+
+      const skipBtn = document.getElementById("btn-skip");
+      if (skipBtn) {
+        skipBtn.addEventListener("click", () => {
+          if (state.currentIndex < total - 1) {
+            state.currentIndex += 1;
+            state.noticeMsg = "";
+            saveProgress();
+            renderQuiz();
+          }
+        });
+      }
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        if (!isLast) {
+          if (state.answers[q.id] === undefined) {
+            state.noticeMsg = "请先选择一个选项，或点击「先跳过」稍后返回补答。";
+            renderQuiz();
+            return;
+          }
+          state.currentIndex += 1;
+          state.noticeMsg = "";
+          saveProgress();
+          renderQuiz();
+        } else {
+          const remaining = QUESTIONS.filter(item => state.answers[item.id] === undefined);
+          if (remaining.length > 0) {
+            state.noticeMsg = `还有 ${remaining.length} 道题未完成，请先补全后再查看结果。`;
+            renderQuiz();
+            return;
+          }
+          state.noticeMsg = "";
+          state.screen = "loading";
+          render();
+          setTimeout(() => {
+            state.screen = "result";
+            render();
+          }, 550);
+        }
+      });
+
+      document.querySelectorAll("[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.currentIndex = Number(btn.getAttribute("data-jump"));
+          state.noticeMsg = "";
+          saveProgress();
+          renderQuiz();
+        });
+      });
+    }
+
+    function renderLoading() {
+      appEl.innerHTML = `
+        <section class="card fade-in loading-state">
+          <div class="eyebrow" style="justify-content:center;">正在整理作答倾向</div>
+          <h2>生成你的城市节奏画像…</h2>
+          <div class="loading-line" aria-hidden="true"></div>
+        </section>
+      `;
+    }
+
+    function renderResult() {
+      const { cityScores, dimScores, isBalanced } = computeResults(state.answers);
+      const { portrait, suggestions } = buildDynamicAnalysis(dimScores, cityScores, isBalanced);
+      const topCity = cityScores[0];
+      const displayCities = state.showAllCities ? cityScores : cityScores.slice(0, 3);
+      const mainDims = [...dimScores].sort((a, b) => Math.abs(b.percentage - 50) - Math.abs(a.percentage - 50)).slice(0, 6);
+
+      appEl.innerHTML = `
+        <article class="card fade-in">
+          <div class="eyebrow">偏好匹配结果</div>
+          <h1>与你当前节奏最接近的城市印象</h1>
+
+          ${isBalanced ? `<div class="balance-banner">${COPY.balanceNotice}</div>` : ""}
+
+          <div class="result-hero">
+            <div class="result-hero-top">
+              <div>
+                <div style="font-size:13px; color:var(--text-muted); margin-bottom:4px;">匹配度最高</div>
+                <div class="city-name-xl">${topCity.name}</div>
+              </div>
+              <div class="match-score-xl" data-target="${topCity.percentage}">0%</div>
+            </div>
+            <div class="city-keyword">${topCity.keyword}</div>
+            <p style="margin-bottom:10px; color:var(--text-main);">${topCity.intro}</p>
+            <div style="font-size:13.5px; font-weight:600; color:var(--text-main); margin-top:14px;">典型生活切面：</div>
+            <ul class="scene-list">
+              ${topCity.scenes.map(s => `<li>${s}</li>`).join("")}
+            </ul>
+          </div>
+
+          <section class="result-section">
+            <h2>你的节奏画像</h2>
+            <div class="portrait-list">
+              ${portrait.map(line => `<div class="portrait-chip">${line}</div>`).join("")}
+            </div>
+          </section>
+
+          <section class="result-section">
+            <h2>主要维度倾向</h2>
+            <div class="bar-list">
+              ${mainDims.map(d => `
+                <div>
+                  <div class="bar-row-head">
+                    <span style="font-weight:500;">${d.name}</span>
+                    <span style="color:var(--text-secondary); font-variant-numeric:tabular-nums;">${d.percentage}%</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" data-width="${d.percentage}" style="background-color:${d.color};"></div>
+                  </div>
+                  <div class="bar-note">${d.explanation}</div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+
+          <section class="result-section">
+            <h2>城市匹配度对比</h2>
+            <div style="margin-top:14px;">
+              ${displayCities.map((c, idx) => `
+                <div class="city-compare-card">
+                  <div class="city-compare-head">
+                    <div>
+                      <span class="city-compare-title">${idx + 1}. ${c.name}</span>
+                      <span class="city-compare-kw">${c.keyword}</span>
+                    </div>
+                    <span class="city-compare-pct">${c.percentage}%</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" data-width="${c.percentage}" style="background-color:${c.accent};"></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="button" class="btn-secondary" id="btn-toggle-cities">
+                ${state.showAllCities ? COPY.collapseAllBtn : COPY.expandAllBtn}
+              </button>
+            </div>
+            <p class="small-note">${COPY.percentageNote}</p>
+          </section>
+
+          <section class="result-section">
+            <h2>可参考的观察建议</h2>
+            <ul class="advice-list">
+              ${suggestions.map(s => `<li>${s}</li>`).join("")}
+            </ul>
+          </section>
+
+          <div class="btn-row" style="margin-top:28px;">
+            <button type="button" class="btn-primary" id="btn-retake">${COPY.restartBtn}</button>
+          </div>
+
+          <div class="disclaimer-box">
+            <strong>免责声明：</strong>${COPY.disclaimer}
+          </div>
+        </article>
+      `;
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll(".bar-fill[data-width]").forEach(el => {
+          el.style.width = `${el.getAttribute("data-width")}%`;
+        });
+        const heroNum = document.querySelector(".match-score-xl[data-target]");
+        if (heroNum) animateNumber(heroNum, Number(heroNum.getAttribute("data-target")));
+      });
+
+      document.getElementById("btn-toggle-cities").addEventListener("click", () => {
+        state.showAllCities = !state.showAllCities;
+        renderResult();
+      });
+
+      document.getElementById("btn-retake").addEventListener("click", () => {
+        clearProgress();
+        state.answers = {};
+        state.currentIndex = 0;
+        state.showAllCities = false;
+        state.screen = "start";
+        render();
+      });
+    }
+
+    function animateNumber(el, target) {
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || target === 0) {
+        el.textContent = `${target}%`;
+        return;
+      }
+      const duration = 450;
+      const start = performance.now();
+      function step(now) {
+        const progress = Math.min(1, (now - start) / duration);
+        el.textContent = `${Math.round(progress * target)}%`;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // 初始化应用
+    render();
+  </script>
+</body>
+</html>
